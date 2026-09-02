@@ -1,6 +1,7 @@
 import vex
 from robot_config import *
 from util import *
+from vex import Controller
 
 # Constants
 TNK = 0
@@ -57,3 +58,31 @@ def opdrive(control_scheme, speed_mod, turn_mod):
     elif control_scheme == OSA:
         drive_r.spin(vex.FORWARD, (axis_ly() - axis_lx() * turn_mod) * speed_mod, vex.PERCENT)
         drive_l.spin(vex.FORWARD, (axis_ly() + axis_lx() * turn_mod) * speed_mod, vex.PERCENT)
+# Infinite loop to continuously read controller and update motors
+while True:
+    # Get joystick values (adjust axis numbers to match your controller setup)
+    # Axis 3 = Left stick vertical (forward/backward)
+    # Axis 4 = Left stick horizontal (strafe left/right)
+    # Axis 1 = Right stick horizontal (turn)
+    forward = Controller.axis3.position()
+    strafe = Controller.axis_lx.position()
+    turn = Controller.axis1.position()
+    
+    # Calculate individual motor speeds
+    # Front Left: forward + strafe + turn
+    fl_speed = forward + strafe + turn
+    # Rear Left: forward - strafe + turn
+    rl_speed = forward - strafe + turn
+    # Front Right: forward - strafe - turn
+    fr_speed = forward - strafe - turn
+    # Rear Right: forward + strafe - turn
+    rr_speed = forward + strafe - turn
+    
+    # Apply speeds to motors
+    rear_left.spin(vex.FORWARD, fl_speed, vex.PERCENT)
+    rear_left.spin(vex.FORWARD, rl_speed, vex.PERCENT)
+    front_right.spin(vex.FORWARD, fr_speed, vex.PERCENT)
+    rear_right.spin(vex.FORWARD, rr_speed, vex.PERCENT)
+    
+    # Short delay to prevent CPU overuse
+    wait(20, MSEC)
