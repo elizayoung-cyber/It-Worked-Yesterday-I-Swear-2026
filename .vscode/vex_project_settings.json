@@ -4,15 +4,15 @@
 		"json": 2
 	},
 	"project": {
-		"name": "py-4886s-2024",
-		"description": "4886s-2024, but in python",
-		"creationDate": "3/13/2024, 8:18:46 AM",
+		"name": "Drive26",
+		"description": "Eliza's VEX V5 Drive26",
+		"creationDate": "11/5/2026, 8:18:46 AM",
 		"platform": "V5",
 		"language": "python",
-		"slot": 2,
+		"slot": 3,
 		"sdkVersion": "V5_1_0_1_19",
 		"python": {
-			"main": "src/main.py",
+			"main": "main.py",
 			"opcontrol": "src/opcontrol.py"
 		}
 	}

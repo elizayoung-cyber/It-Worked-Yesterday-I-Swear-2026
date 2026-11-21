@@ -17,31 +17,81 @@ def opcontrol():
     wing_l_switch = EdgeDetection(False)
 
     # Reset drive velocity
-    drive_l.stop(vex.COAST)
-    drive_r.stop(vex.COAST)
+    left_front.stop(vex.COAST)
+    right_front.stop(vex.COAST)
+    left_rear.stop(vex.COAST)
+    right_rear.stop(vex.COAST)
+
+    pnumatics.set(True)
+    claw_open = True
 
     while(True):
         # Drivetrain
-        opdrive(TSA, 1.0, SENSITIVITY)
+        # opdrive(TNK, 1.0, SENSITIVITY)
 
-        # Elevation
-        hang.spin(vex.FORWARD, (btn_right() - btn_y()) * 100, vex.PERCENT)
+        throttle = master.axis3.position()
+        strafe = 0
+        turn = master.axis4.position() / 5.0
 
-        # Set a "shift" key
-        shifted = btn_l2()
+        if abs(throttle) < 5:
+            throttle = 0
+        if abs(strafe) < 5:
+            strafe = 0
+        if abs(turn) < 5:
+            turn = 0
 
-        # Base layer
-        if not shifted:
-            # Intake
-            intake.spin(vex.FORWARD, (btn_r1() - btn_r2()) * 100, vex.PERCENT)
-            # Change intake height
-            intake_fold.set(fold_switch.is_redge(btn_l1()))
+        lf_speed = throttle + turn
+        rf_speed = throttle  - turn
+        lr_speed = throttle  + turn
+        rr_speed = throttle  - turn
 
-        # Shifted layer
-        if shifted:
-            # Wings
-            wing_l.set(wing_l_switch.is_redge(btn_l1()))
-            wing_r.set(wing_r_switch.is_redge(btn_r1()))
+        left_front.spin(vex.FORWARD, lf_speed, vex.PERCENT)
+        right_front.spin(vex.FORWARD, rf_speed, vex.PERCENT)
+        left_rear.spin(vex.FORWARD, lr_speed, vex.PERCENT)
+        right_rear.spin(vex.FORWARD, rr_speed, vex.PERCENT)
+
+        if btn_r1():
+            Arm.spin(vex.FORWARD, 100, vex.PERCENT)
+        elif btn_r2():
+            Arm.spin(vex.REVERSE, 100, vex.PERCENT)
+        else:
+            Arm.stop()
+
+            
+        if btn_up():
+            Rotator.spin(vex.FORWARD, 100, vex.PERCENT)
+        elif btn_down():
+            Rotator.spin(vex.REVERSE, 100, vex.PERCENT)
+        else:
+            Rotator.stop()
+
+        if btn_l1() and claw_open:
+            pnumatics.set(False)
+            claw_open = False
+            vex.wait(500, vex.MSEC)
+        elif btn_l1() and not claw_open:
+            pnumatics.set(True)
+            claw_open = True
+            vex.wait(500, vex.MSEC)
+
+        # # Elevation
+        # hang.spin(vex.FORWARD, (btn_right() - btn_y()) * 100, vex.PERCENT)
+
+        # # Set a "shift" key
+        # shifted = btn_l2()
+
+        # # Base layer
+        # if not shifted:
+        #     # Intake
+        #     intake.spin(vex.FORWARD, (btn_r1() - btn_r2()) * 100, vex.PERCENT)
+        #     # Change intake height
+        #     intake_fold.set(fold_switch.is_redge(btn_l1()))
+
+        # # Shifted layer
+        # if shifted:
+        #     # Wings
+        #     wing_l.set(wing_l_switch.is_redge(btn_l1()))
+        #     wing_r.set(wing_r_switch.is_redge(btn_r1()))
 
         vex.wait(20, vex.MSEC)
 
@@ -58,31 +108,3 @@ def opdrive(control_scheme, speed_mod, turn_mod):
     elif control_scheme == OSA:
         drive_r.spin(vex.FORWARD, (axis_ly() - axis_lx() * turn_mod) * speed_mod, vex.PERCENT)
         drive_l.spin(vex.FORWARD, (axis_ly() + axis_lx() * turn_mod) * speed_mod, vex.PERCENT)
-# Infinite loop to continuously read controller and update motors
-while True:
-    # Get joystick values (adjust axis numbers to match your controller setup)
-    # Axis 3 = Left stick vertical (forward/backward)
-    # Axis 4 = Left stick horizontal (strafe left/right)
-    # Axis 1 = Right stick horizontal (turn)
-    forward = Controller.axis3.position()
-    strafe = Controller.axis_lx.position()
-    turn = Controller.axis1.position()
-    
-    # Calculate individual motor speeds
-    # Front Left: forward + strafe + turn
-    fl_speed = forward + strafe + turn
-    # Rear Left: forward - strafe + turn
-    rl_speed = forward - strafe + turn
-    # Front Right: forward - strafe - turn
-    fr_speed = forward - strafe - turn
-    # Rear Right: forward + strafe - turn
-    rr_speed = forward + strafe - turn
-    
-    # Apply speeds to motors
-    rear_left.spin(vex.FORWARD, fl_speed, vex.PERCENT)
-    rear_left.spin(vex.FORWARD, rl_speed, vex.PERCENT)
-    front_right.spin(vex.FORWARD, fr_speed, vex.PERCENT)
-    rear_right.spin(vex.FORWARD, rr_speed, vex.PERCENT)
-    
-    # Short delay to prevent CPU overuse
-    wait(20, MSEC)

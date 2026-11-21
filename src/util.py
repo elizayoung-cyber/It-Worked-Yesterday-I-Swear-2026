@@ -71,12 +71,15 @@ def imu_rotation():
     return imu.rotation() * all_globals.imu_correction
 
 # Controller joystick shorthand
+# Turn
 def axis_rx():
     return master.axis1.value()
 def axis_ry():
     return master.axis2.value()
+# Throttle
 def axis_lx():
     return master.axis3.value()
+# Strafe
 def axis_ly():
     return master.axis4.value()
 
