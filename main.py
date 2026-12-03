@@ -606,14 +606,14 @@ def opcontrol():
 
     pnumatics.set(True)
     claw_open = True
-
+    Arm.stop(BRAKE)
     while(True):
         # Drivetrain
-        # opdrive(TNK, 1.0, SENSITIVITY)
+        opdrive(TSA, 1.0, SENSITIVITY)
 
         throttle = master.axis3.position()
         strafe = 0
-        turn = master.axis4.position() / 5.0
+        turn = master.axis4.position() / 3.0
 
         if abs(throttle) < 5:
             throttle = 0
