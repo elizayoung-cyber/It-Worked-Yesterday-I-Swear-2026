@@ -24,7 +24,8 @@ left_front = vex.Motor(vex.Ports.PORT20, vex.GearSetting.RATIO_6_1, True)
 global drive
 drive_l = vex.MotorGroup(left_rear, left_front)
 
-
+global toggle
+toggle = vex.Motor(vex.Ports.PORT8, vex.GearSetting.RATIO_6_1, True)
 
 # Subsystem 3
 global Rotator

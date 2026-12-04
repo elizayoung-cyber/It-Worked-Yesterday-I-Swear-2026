@@ -27,11 +27,11 @@ def opcontrol():
     Arm.stop(vex.BRAKE)
     while(True):
         # Drivetrain
-        opdrive(TSA, 1.0, SENSITIVITY)
+        # opdrive(TSA, 1.0, SENSITIVITY)
 
         throttle = master.axis3.position()
-        strafe = 0
-        turn = master.axis4.position() / 3.0
+        strafe = master.axis4.position()
+        turn = master.axis1.position() / 3.0
 
         if abs(throttle) < 5:
             throttle = 0
@@ -40,10 +40,10 @@ def opcontrol():
         if abs(turn) < 5:
             turn = 0
 
-        lf_speed = throttle + turn
-        rf_speed = throttle  - turn
-        lr_speed = throttle  + turn
-        rr_speed = throttle  - turn
+        lf_speed = throttle + turn - strafe
+        rf_speed = throttle  - turn + strafe
+        lr_speed = throttle  + turn + strafe
+        rr_speed = throttle  - turn - strafe
 
         left_front.spin(vex.FORWARD, lf_speed, vex.PERCENT)
         right_front.spin(vex.FORWARD, rf_speed, vex.PERCENT)
@@ -74,6 +74,12 @@ def opcontrol():
             claw_open = True
             vex.wait(500, vex.MSEC)
 
+        if btn_x():
+            toggle.spin(vex.FORWARD, 40, vex.PERCENT)
+        elif btn_b():
+            toggle.spin(vex.REVERSE, 40, vex.PERCENT)
+        else:
+            toggle.stop()  
         # # Elevation
         # hang.spin(vex.FORWARD, (btn_right() - btn_y()) * 100, vex.PERCENT)
 
