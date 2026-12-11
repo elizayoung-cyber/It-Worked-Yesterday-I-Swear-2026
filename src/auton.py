@@ -26,5 +26,9 @@ def autonomous():
         vex.wait(100, vex.MSEC)
 
     if(brain.timer.time() > 10000):
-        drive_l.stop()
+        Arm.spin_for(vex.FORWARD, 90, vex.DEGREES)
         drive_r.stop()
+        drive_l.stop()
+        # Arm.stop()
+        Arm.spin_for(vex.REVERSE, 90, vex.DEGREES)
+        pnumatics.set(True)
